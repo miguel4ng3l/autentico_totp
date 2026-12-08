@@ -20,6 +20,10 @@ def store_data(cursor, uname, pswd, name, seed, nonce):
 def change_row():
     return None
 
+def show_rows(cursor):
+    cursor.execute('SELECT * FROM Usuarios')
+    print(cursor.fetchall())
+
 if __name__ == "__main__":
     '''conn = sqlite3.connect('usuarios.sqlite')
     cursor = conn.cursor()
@@ -32,7 +36,7 @@ if __name__ == "__main__":
     db = connect_db()
     conn = db["conn"]
     cursor = db["cursor"]
-    store_data(cursor, "Ana", "Anastasia.123", "Ana López", "woefiwoeim12323", "1234321")
+    store_data(cursor, "Ana", "Anastasia.123", "Ana López", "woefiwoeim12323", "")
     cursor.execute('SELECT * FROM Usuarios')
 
     conn.commit()
