@@ -9,7 +9,4 @@ def gen_seed(bytes):
     raw_seed = secrets.token_bytes(bytes)
     encoded_seed = base64.b32encode(raw_seed).decode("ascii")
 
-    return {
-        "raw_seed": raw_seed,
-        "encoded_seed": encoded_seed
-    }
+    return raw_seed, encoded_seed

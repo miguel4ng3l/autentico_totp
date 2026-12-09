@@ -8,7 +8,7 @@ def new_signin():
     name = signin.sign_name()
 
     seed = totp.gen_seed(20)
-    print("La semilla codificada es:", seed["encoded_seed"])
+    print("La semilla codificada es:", seed[1])
 
     return username, password, name, seed
 
@@ -17,7 +17,7 @@ username, password, name, seed = new_signin()
 db = database.connect_db()
 conn = db["conn"]
 cursor = db["cursor"]
-database.store_data(cursor, username, password, name, seed["encoded_seed"], "")
+database.store_data(cursor, username, password, name, seed[1], "")
 conn.commit()
 database.show_rows(cursor)
 conn.close()
