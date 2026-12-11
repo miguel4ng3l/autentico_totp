@@ -29,7 +29,7 @@ def pswd_hashing(pswd): # funciones no tan seguras por el momento
 
 def pswd_hash_compare(pswd, id):
     conn, cursor = database.connect_db()
-    original_pswd_hash, random_salt = database.search_in_id(cursor, id, ("pswd_hash","random_salt"))
+    original_pswd_hash, random_salt = database.search_by_id(cursor, id, ("pswd_hash","random_salt"))
 
     input_pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_00)
     return hmac.compare_digest(original_pswd_hash, input_pswd_hash)
@@ -39,11 +39,11 @@ def encrypt_seed(seed, id):
     nonce = secrets.token_bytes(12)
     aesgcm = AESGCM(master_key)
     encrypted_seed = aesgcm.encrypt(nonce, seed, id_bytes)
-    return nonce.hex(), encrypted_seed.hex()
+    return encrypted_seed.hex(), nonce.hex()
 
 def decrypt_seed(seed, id):
     conn, cursor = database.connect_db()
-    nonce = database.search_in_id(cursor, id, "nonce") #esto no debería hacerlo aquí sino en main.py
+    nonce = database.search_by_id(cursor, id, "nonce") #esto no debería hacerlo aquí sino en main.py
     aesgcm = AESGCM(master_key)
     decrypted_seed = aesgcm.decrypt(nonce, seed, id)
     return decrypted_seed
@@ -70,4 +70,3 @@ if __name__=="__main__":
     contra="1234"
     contra_hash, contra_salt = pswd_hashing(contra)
     print(f'La contraseña es {contra}, su hash en hex {contra_hash}, y en binario es {bytes.fromhex(contra_hash)}, y la sal es {contra_salt}')
-    
