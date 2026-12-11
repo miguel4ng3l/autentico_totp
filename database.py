@@ -24,6 +24,13 @@ def show_rows(cursor):
     cursor.execute('SELECT * FROM Usuarios')
     print(cursor.fetchall())
 
+def search_in_id(cursor, id, obj: tuple | str): #obj son los datos a buscar
+    if not isinstance(obj, tuple):
+        obj = (obj,)
+
+    cursor.execute(f'SELECT {','.join(obj)} FROM Usuarios WHERE username = ?', (id,))
+    return cursor.fetchone()
+
 if __name__ == "__main__":
     '''conn = sqlite3.connect('usuarios.sqlite')
     cursor = conn.cursor()
@@ -36,11 +43,15 @@ if __name__ == "__main__":
     db = connect_db()
     conn = db["conn"]
     cursor = db["cursor"]
-    store_data(cursor, "Ana", "Anastasia.123", "Ana López", "woefiwoeim12323", "")
+    #search_in_id(cursor, "Ana", "password")
+    #print(','.join(("lola",)))
+    #store_data(cursor, "Ana", "Anastasia.123", "Ana López", "woefiwoeim12323", "")
     cursor.execute('SELECT * FROM Usuarios')
+
+    print(search_in_id(cursor,"Ana","password"))
 
     conn.commit()
 
-    print(cursor.fetchall())
+    #print(cursor.fetchall())
 
     conn.close()
