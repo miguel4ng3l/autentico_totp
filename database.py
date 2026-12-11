@@ -6,9 +6,6 @@ def connect_db():
     cursor.execute('CREATE TABLE IF NOT EXISTS Usuarios (uname_hash TEXT, pswd_hash TEXT, random_salt TEXT, name TEXT, encrypted_seed TEXT, nonce TEXT)')
     return conn, cursor
 
-def close_db(conn):
-    conn.close()
-
 def store_data(cursor, uname_hash, pswd_hash, random_salt, name, encrypted_seed, nonce):
     ''' Use:
         db = connect_db()
