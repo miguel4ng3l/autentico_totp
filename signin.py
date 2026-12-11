@@ -43,6 +43,14 @@ def verify_password(p):
     if any(not c.isalnum() and not c.isspace() for c in p) and any(c.isalpha() and c.isupper() for c in p) and any(c.isalpha() and c.islower() for c in p) and any(c.isdigit() for c in p):
         return True
 
+def log_username():
+    print("Ingrese su nombre de usuario:")
+    return input()
+
+def log_password():
+    print("Ingrese su contraseña:")
+    return input()
+
 if __name__ == "__main__":
     username=sign_username()
     password=sign_password()
