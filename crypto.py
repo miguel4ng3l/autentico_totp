@@ -46,7 +46,7 @@ def encrypt_seed(seed, id):
 def decrypt_seed(id, cursor):
     seed, nonce = database.search_by_id(cursor, id, ("encrypted_seed", "nonce"))
     aesgcm = AESGCM(master_key)
-    decrypted_seed = aesgcm.decrypt(nonce, seed, id)
+    decrypted_seed = aesgcm.decrypt(bytes.fromhex(nonce), bytes.fromhex(seed), bytes.fromhex(id))
     return decrypted_seed
 
 if master_key_file.exists(): # Almacenar master_key en el sistema
