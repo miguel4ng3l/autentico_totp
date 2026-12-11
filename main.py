@@ -1,17 +1,16 @@
 import totp, signin, database, crypto, hmac, hashlib, base64
 
 def new_signin(cursor):
-    username = signin.sign_username()
+    anonimized_username = signin.sign_username(cursor)
     password = signin.sign_password()
     name = signin.sign_name()
     seed = totp.gen_seed(20)
 
-    anonimized_username = crypto.id_hashing(username)
     pswd_hash, random_salt = crypto.pswd_hashing(password)
     encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
 
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
-    print(f"uname: {anonimized_username}, pswd_hash: {pswd_hash}, random_salt: {random_salt}, name: {name}, encrypted_seed: {encrypted_seed}, nonce: {nonce}, seed: {seed}")
+    print(f"seed: {seed}")
 
 def login(cursor):
     username = signin.log_username()
@@ -27,7 +26,7 @@ def login(cursor):
         raise ValueError("Contraseña inválida")
 
     seed = crypto.decrypt_seed(anonimized_username, cursor)
-    print(f"La semilla en base32 es:{base64.b32encode(seed).decode('ascii')}")  
+    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")  
     return seed  
 
     

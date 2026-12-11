@@ -1,14 +1,17 @@
-def sign_username():
+import database, crypto
+
+def sign_username(cursor):
     print("Escriba el nombre de usuario:")
     while True:
         username = input()
+        anonimized_user = crypto.id_hashing(username)
 
         try:
-            if username == "user":
+            if database.search_by_id(cursor, anonimized_user, "uname_hash"):
                 raise ValueError("El nombre de usuario ya existe.")
             if username == "":
                 raise ValueError("El nombre de usuario no puede estar vacío.")
-            return username
+            return anonimized_user
         except ValueError as error:
             print(f"{error} Por favor escoja otro.")
 
@@ -52,9 +55,9 @@ def log_password():
     return input()
 
 if __name__ == "__main__":
-    username=sign_username()
+    #username=sign_username()
     password=sign_password()
     name=sign_name()
 
-    print(f"{username}, {password}, {name}")
+    #print(f"{username}, {password}, {name}")
     print("Hola")
