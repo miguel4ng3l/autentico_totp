@@ -39,8 +39,6 @@ conn, cursor = database.connect_db()
 login(cursor)
 conn.close()
 
-
-#def login()
 '''
 #username, password, name, seed = new_signin()
 username = input()
