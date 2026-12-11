@@ -18,7 +18,7 @@ def create_local_salt():
     local_salt_file.write_text(local_salt, encoding="utf-8")
     return local_salt
 
-def id_hashing(id): # el id debe ser el username
+def id_hashing(id): # el id debe ser el username anonimizado
     anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), local_salt, 100_00)
     return anonim_id.hex()
 
@@ -27,8 +27,7 @@ def pswd_hashing(pswd): # funciones no tan seguras por el momento
     pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_000)
     return pswd_hash.hex(), random_salt.hex()
 
-def pswd_hash_compare(pswd, id):
-    conn, cursor = database.connect_db()
+def passwords_are_equal(pswd, id, cursor):
     original_pswd_hash, random_salt = database.search_by_id(cursor, id, ("pswd_hash","random_salt"))
 
     input_pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_00)
@@ -41,9 +40,8 @@ def encrypt_seed(seed, id):
     encrypted_seed = aesgcm.encrypt(nonce, seed, id_bytes)
     return encrypted_seed.hex(), nonce.hex()
 
-def decrypt_seed(seed, id):
-    conn, cursor = database.connect_db()
-    nonce = database.search_by_id(cursor, id, "nonce") #esto no debería hacerlo aquí sino en main.py
+def decrypt_seed(seed, id, cursor):
+    nonce = database.search_by_id(cursor, id, "nonce")
     aesgcm = AESGCM(master_key)
     decrypted_seed = aesgcm.decrypt(nonce, seed, id)
     return decrypted_seed
