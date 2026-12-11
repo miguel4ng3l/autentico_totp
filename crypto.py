@@ -7,44 +7,51 @@ master_key_file = Path("master.key")
 local_salt_file = Path("salt.key")
 
 def create_master_key():
-    master_key = AESGCM.generate_key(256)
+    master_key = AESGCM.generate_key(256).hex()
     master_key_file.touch()
-    master_key_file.write_text(master_key.hex(), encoding="utf-8")
+    master_key_file.write_text(master_key, encoding="utf-8")
     return master_key
 
 def create_local_salt():
-    local_salt = os.urandom(16)
+    local_salt = os.urandom(16).hex()
     local_salt_file.touch()
-    local_salt_file.write_text(local_salt.hex(), encoding="utf-8")
+    local_salt_file.write_text(local_salt, encoding="utf-8")
     return local_salt
 
-def id_anonimizer(id): # el id debe ser el username
-    salt = os.urandom(16)
+def id_hashing(id, salt): # el id debe ser el username
     anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), salt, 100_000)
-    return anonim_id, anonim_id.hex(), salt
+    return anonim_id.hex()
+
+def pswd_hashing(pswd): # funciones no t# Almacenar master_key en el sistemaan seguras por el momento
+    random_salt = secrets.token_bytes(16)
+    pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_000)
+    return pswd_hash.hex(), random_salt.hex()
 
 def encrypt_seed(seed, id):
+    id_bytes = bytes.fromhex(id)
     nonce = secrets.token_bytes(12)
     aesgcm = AESGCM(master_key)
-    encrypted_seed = aesgcm.encrypt(nonce, seed, id)
-    return nonce, encrypted_seed
+    encrypted_seed = aesgcm.encrypt(nonce, seed, id_bytes)
+    return nonce.hex(), encrypted_seed.hex()
 
-if master_key_file.exists():
+if master_key_file.exists(): # Almacenar master_key en el sistema
     master_key_hex = master_key_file.read_text(encoding="utf-8").strip()
     master_key = bytes.fromhex(master_key_hex)
 else:
-    master_key = create_master_key()
+    master_key = bytes.fromhex(create_master_key())
 
 if local_salt_file.exists():
-    local_salt = local_salt_file.read_text(encoding="utf-8")
+    local_salt = bytes.fromhex(local_salt_file.read_text(encoding="utf-8"))
 else:
-    local_salt = create_local_salt()
+    local_salt = bytes.fromhex(create_local_salt())
 
-id=id_anonimizer("1234")[0]
+'''id=id_hashing("1234", local_salt)
 semilla = totp.gen_seed(32)
 
 semilla_e = encrypt_seed(semilla[0], id)
 
 print(f"El nonce: {semilla_e[0]}, la semilla encriptada {semilla_e[1]}, la semilla raw {semilla[0]}, y la semilla codificada {semilla[1]}")
-
-# Almacenar master_key en el sistema
+'''
+contra="1234"
+contra_hash, contra_salt = pswd_hashing(contra)
+print(f'La contraseña es {contra}, su hash en hex {contra_hash}, y en binario es {bytes.fromhex(contra_hash)}, y la sal es {contra_salt}')
