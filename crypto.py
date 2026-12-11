@@ -18,8 +18,8 @@ def create_local_salt():
     local_salt_file.write_text(local_salt, encoding="utf-8")
     return local_salt
 
-def id_hashing(id, salt): # el id debe ser el username
-    anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), salt, 100_000)
+def id_hashing(id): # el id debe ser el username
+    anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), local_salt, 100_00)
     return anonim_id.hex()
 
 def pswd_hashing(pswd): # funciones no tan seguras por el momento
@@ -66,6 +66,8 @@ semilla_e = encrypt_seed(semilla[0], id)
 
 print(f"El nonce: {semilla_e[0]}, la semilla encriptada {semilla_e[1]}, la semilla raw {semilla[0]}, y la semilla codificada {semilla[1]}")
 '''
-contra="1234"
-contra_hash, contra_salt = pswd_hashing(contra)
-print(f'La contraseña es {contra}, su hash en hex {contra_hash}, y en binario es {bytes.fromhex(contra_hash)}, y la sal es {contra_salt}')
+if __name__=="__main__":
+    contra="1234"
+    contra_hash, contra_salt = pswd_hashing(contra)
+    print(f'La contraseña es {contra}, su hash en hex {contra_hash}, y en binario es {bytes.fromhex(contra_hash)}, y la sal es {contra_salt}')
+    
