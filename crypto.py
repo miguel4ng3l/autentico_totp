@@ -43,8 +43,8 @@ def encrypt_seed(seed, id):
     encrypted_seed = aesgcm.encrypt(nonce, seed, id_bytes)
     return encrypted_seed.hex(), nonce.hex()
 
-def decrypt_seed(seed, id, cursor):
-    nonce = database.search_by_id(cursor, id, "nonce")
+def decrypt_seed(id, cursor):
+    seed, nonce = database.search_by_id(cursor, id, ("encrypted_seed", "nonce"))
     aesgcm = AESGCM(master_key)
     decrypted_seed = aesgcm.decrypt(nonce, seed, id)
     return decrypted_seed
