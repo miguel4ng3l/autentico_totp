@@ -1,4 +1,4 @@
-import hashlib, os, base64, secrets, totp
+import hashlib, os, base64, secrets, totp, database
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
 from pathlib import Path
@@ -22,7 +22,7 @@ def id_hashing(id, salt): # el id debe ser el username
     anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), salt, 100_000)
     return anonim_id.hex()
 
-def pswd_hashing(pswd): # funciones no t# Almacenar master_key en el sistemaan seguras por el momento
+def pswd_hashing(pswd): # funciones no tan seguras por el momento
     random_salt = secrets.token_bytes(16)
     pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_000)
     return pswd_hash.hex(), random_salt.hex()
@@ -33,6 +33,13 @@ def encrypt_seed(seed, id):
     aesgcm = AESGCM(master_key)
     encrypted_seed = aesgcm.encrypt(nonce, seed, id_bytes)
     return nonce.hex(), encrypted_seed.hex()
+
+def decrypt_seed(seed, id):
+    conn, cursor = database.connect_db()
+    nonce = database.search_in_id(cursor, id, "nonce")
+    aesgcm = AESGCM(master_key)
+    decrypted_seed = aesgcm.decrypt(nonce, seed, id)
+    return decrypted_seed
 
 if master_key_file.exists(): # Almacenar master_key en el sistema
     master_key_hex = master_key_file.read_text(encoding="utf-8").strip()
