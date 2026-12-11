@@ -1,4 +1,4 @@
-import hashlib, os, base64, secrets, totp, database
+import hashlib, os, base64, secrets, totp, database, hmac
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
 from pathlib import Path
@@ -27,6 +27,13 @@ def pswd_hashing(pswd): # funciones no tan seguras por el momento
     pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_000)
     return pswd_hash.hex(), random_salt.hex()
 
+def pswd_hash_compare(pswd, id):
+    conn, cursor = database.connect_db()
+    original_pswd_hash, random_salt = database.search_in_id(cursor, id, ("pswd_hash","random_salt"))
+
+    input_pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_00)
+    return hmac.compare_digest(original_pswd_hash, input_pswd_hash)
+
 def encrypt_seed(seed, id):
     id_bytes = bytes.fromhex(id)
     nonce = secrets.token_bytes(12)
@@ -36,7 +43,7 @@ def encrypt_seed(seed, id):
 
 def decrypt_seed(seed, id):
     conn, cursor = database.connect_db()
-    nonce = database.search_in_id(cursor, id, "nonce")
+    nonce = database.search_in_id(cursor, id, "nonce") #esto no debería hacerlo aquí sino en main.py
     aesgcm = AESGCM(master_key)
     decrypted_seed = aesgcm.decrypt(nonce, seed, id)
     return decrypted_seed
