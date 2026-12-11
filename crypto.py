@@ -30,8 +30,11 @@ def pswd_hashing(pswd): # funciones no tan seguras por el momento
 def passwords_are_equal(pswd, id, cursor):
     original_pswd_hash, random_salt = database.search_by_id(cursor, id, ("pswd_hash","random_salt"))
 
-    input_pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), random_salt, 100_00)
-    return hmac.compare_digest(original_pswd_hash, input_pswd_hash)
+    input_pswd_hash = hashlib.pbkdf2_hmac("sha256", pswd.encode("utf-8"), bytes.fromhex(random_salt), 100_000).hex()
+    if hmac.compare_digest(original_pswd_hash, input_pswd_hash):
+        return True
+    else:
+        return False
 
 def encrypt_seed(seed, id):
     id_bytes = bytes.fromhex(id)
