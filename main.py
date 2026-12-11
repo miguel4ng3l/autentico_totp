@@ -1,4 +1,4 @@
-import totp, signin, database, crypto, hmac, hashlib
+import totp, signin, database, crypto, hmac, hashlib, base64
 
 def new_signin(cursor):
     username = signin.sign_username()
@@ -11,12 +11,33 @@ def new_signin(cursor):
     encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
 
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
-    print(f"uname: {anonimized_username}, pswd_hash: {pswd_hash}, random_salt: {random_salt}, name: {name}, encrypted_seed: {encrypted_seed}, nonce: {nonce}")
+    print(f"uname: {anonimized_username}, pswd_hash: {pswd_hash}, random_salt: {random_salt}, name: {name}, encrypted_seed: {encrypted_seed}, nonce: {nonce}, seed: {seed}")
+
+def login(cursor):
+    username = signin.log_username()
+    password = signin.log_password()
+
+    anonimized_username = crypto.id_hashing(username)
+    if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
+        raise ValueError("Ese usuario no existe.")
+
+    if crypto.passwords_are_equal(password,anonimized_username,cursor):
+        print("Login exitoso.")
+    else:
+        raise ValueError("Contraseña inválida")
+
+    seed = crypto.decrypt_seed(anonimized_username, cursor)
+    print(f"La semilla en base32 es:{base64.b32encode(seed).decode('ascii')}")  
+    return seed  
+
+    
+
 
 conn, cursor = database.connect_db()
 #new_signin(cursor)
 #conn.commit()
-database.show_rows(cursor)
+#database.show_rows(cursor)
+login(cursor)
 conn.close()
 
 
