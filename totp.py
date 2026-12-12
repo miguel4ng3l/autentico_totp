@@ -28,11 +28,7 @@ def totp_is_valid(seed: bytes, totp: str):
     previous_totp = totp_generation(seed, -1)
     next_totp = totp_generation(seed, 1)
 
-    if current_totp == totp:
-        return True
-    elif previous_totp == totp:
-        return True
-    elif next_totp == totp:
+    if current_totp == totp or previous_totp == totp or next_totp == totp:
         return True
     else:
         print("El código no es válido.")

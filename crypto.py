@@ -18,7 +18,7 @@ def create_local_salt():
     local_salt_file.write_text(local_salt, encoding="utf-8")
     return local_salt
 
-def id_hashing(id): # el id debe ser el username anonimizado
+def id_hashing(id): # el id debe ser el username
     anonim_id = hashlib.pbkdf2_hmac("sha256", id.encode("utf-8"), local_salt, 100_00)
     return anonim_id.hex()
 

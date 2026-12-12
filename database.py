@@ -7,11 +7,6 @@ def connect_db():
     return conn, cursor
 
 def store_data(cursor, uname_hash, pswd_hash, random_salt, name, encrypted_seed, nonce):
-    ''' Use:
-        db = connect_db()
-        cursor = db["cursor"]
-        store_data(cursor, ...)
-    '''
     cursor.execute('INSERT INTO Usuarios VALUES (?, ?, ?, ?, ?, ?)', (uname_hash, pswd_hash, random_salt, name, encrypted_seed, nonce))
 
 def change_row():
