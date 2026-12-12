@@ -23,9 +23,26 @@ def totp_generation(seed, w: int = 0): #w es intérvalo: -1 para el anterior, 0 
 
     return str(otp_num).zfill(6)
 
+def totp_is_valid(seed: bytes, totp: str):
+    current_totp = totp_generation(seed)
+    previous_totp = totp_generation(seed, -1)
+    next_totp = totp_generation(seed, 1)
+
+    if current_totp == totp:
+        return True
+    elif previous_totp == totp:
+        return True
+    elif next_totp == totp:
+        return True
+    else:
+        print("El código no es válido.")
+        return False
+
 
 if __name__=="__main__":
-    seed = gen_seed(32)
-    print(totp_generation(b'\x99\xd6\xc3\xa1\xa5\x0e\xd9\x9b1G\xdbbR\x8ft\x0c\xde\x87\xd1\xb3vb\x8fPZ\x06\xd6Z\xfbA8\xa4', 1))
-    print(totp_generation(b'\x99\xd6\xc3\xa1\xa5\x0e\xd9\x9b1G\xdbbR\x8ft\x0c\xde\x87\xd1\xb3vb\x8fPZ\x06\xd6Z\xfbA8\xa4'))
-    print(totp_generation(b'\x99\xd6\xc3\xa1\xa5\x0e\xd9\x9b1G\xdbbR\x8ft\x0c\xde\x87\xd1\xb3vb\x8fPZ\x06\xd6Z\xfbA8\xa4', -1))
+    #seed = gen_seed(32)
+    seed = b'\x99\xd6\xc3\xa1\xa5\x0e\xd9\x9b1G\xdbbR\x8ft\x0c\xde\x87\xd1\xb3vb\x8fPZ\x06\xd6Z\xfbA8\xa4'
+    print(totp_generation(seed, 1))
+    print(totp_generation(seed))
+    print(totp_generation(seed, -1))
+    print(totp_is_valid(seed, "767195"))
