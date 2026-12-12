@@ -74,3 +74,6 @@ conn.commit()
 database.show_rows(cursor)
 conn.close()
 '''
+
+# Vincular totp_generation y mostrar código con contador, y validarlo.
+# Agregar menú de opciones

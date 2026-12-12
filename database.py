@@ -22,7 +22,7 @@ def show_rows(cursor):
     print(cursor.fetchall())
 
 def search_by_id(cursor, id, obj: tuple | str): #obj son los datos a buscar
-    if not isinstance(obj, tuple):
+    if not isinstance(obj, tuple): #convierte obj en una tupla si se pasó un solo elemento
         obj = (obj,)
 
     cursor.execute(f'SELECT {','.join(obj)} FROM Usuarios WHERE uname_hash = ?', (id,))
