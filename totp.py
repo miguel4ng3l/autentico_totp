@@ -10,8 +10,8 @@ def gen_seed(bytes):
 
     return raw_seed, encoded_seed
 
-def totp_generation(seed):
-    counter = int(time.time())//30
+def totp_generation(seed, w: int = 0): #w is interval, could be either 1, 0 or -1
+    counter = (int(time.time())+w*30)//30
     msg = counter.to_bytes(8, "big")
     mac = hmac.digest(seed,msg,"sha256")
 
