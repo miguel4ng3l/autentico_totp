@@ -1,18 +1,32 @@
-import totp, signin, database, crypto, hmac, hashlib, base64
+import totp, signin, database, crypto, hmac, hashlib, base64, time
 
-def start(): # if first time called, no cursor required, else cursor must be passed
+def start():
     conn, cursor = database.connect_db()
     while True:
         print("1. Registrar usuario\n2. Iniciar sesión\n3. Salir")
 
         match input("> ").strip():
             case "1":
-                new_signin(cursor)
+                seed=new_signin(cursor)
+                otp_menu(seed)
             case "2":
-                login(cursor)
+                seed=login(cursor)
+                otp_menu(seed)
             case "3":
                 database.close_db()
-                break  
+                break 
+
+def otp_menu(seed):
+    while True:
+        print("1. Mostrar códigos\n2. Validar código\n3. Volver al menú principal")
+        match input("> ").strip():
+            case "1":
+                totp.show_otp_codes(seed)
+            case "2":
+                print("Ingrese el código:")
+                totp.code_is_valid(seed, input())
+            case _:
+                break
 
 def new_signin(cursor):
     anonimized_username = signin.sign_username(cursor)
@@ -25,8 +39,9 @@ def new_signin(cursor):
 
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
     print(f"Usuario registrado\nseed: {seed}")
+    return seed
 
-def login(cursor):
+def login(cursor): #esto debería estar en signin.py
     username = signin.log_username()
     password = signin.log_password()
 
@@ -41,6 +56,7 @@ def login(cursor):
 
     seed = crypto.decrypt_seed(anonimized_username, cursor)
     print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")
+    return seed
     
 
 
