@@ -1,5 +1,19 @@
 import totp, signin, database, crypto, hmac, hashlib, base64
 
+def start(): # if first time called, no cursor required, else cursor must be passed
+    conn, cursor = database.connect_db()
+    while True:
+        print("1. Registrar usuario\n2. Iniciar sesión\n3. Salir")
+
+        match input("> ").strip():
+            case "1":
+                new_signin(cursor)
+            case "2":
+                login(cursor)
+            case "3":
+                database.close_db()
+                break  
+
 def new_signin(cursor):
     anonimized_username = signin.sign_username(cursor)
     password = signin.sign_password()
@@ -10,7 +24,7 @@ def new_signin(cursor):
     encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
 
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
-    print(f"seed: {seed}")
+    print(f"Usuario registrado\nseed: {seed}")
 
 def login(cursor):
     username = signin.log_username()
@@ -26,18 +40,18 @@ def login(cursor):
         raise ValueError("Contraseña inválida")
 
     seed = crypto.decrypt_seed(anonimized_username, cursor)
-    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")  
-    return seed  
-
+    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")
     
 
 
-conn, cursor = database.connect_db()
+#conn, cursor = database.connect_db()
 #new_signin(cursor)
 #conn.commit()
 #database.show_rows(cursor)
-login(cursor)
-conn.close()
+#login(cursor)
+#conn.close()
+
+start()
 
 '''
 #username, password, name, seed = new_signin()
