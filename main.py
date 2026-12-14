@@ -7,7 +7,7 @@ def start():
 
         match input("> ").strip():
             case "1":
-                seed=new_signin(cursor)
+                seed=new_signin(cursor) #  no hace commit hasta que se termina el programa
                 otp_menu(seed)
             case "2":
                 seed=login(cursor)
@@ -39,7 +39,7 @@ def new_signin(cursor):
 
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
     print(f"Usuario registrado\nseed: {seed}")
-    return seed
+    return seed[0]
 
 def login(cursor): #esto debería estar en signin.py
     username = signin.log_username()
