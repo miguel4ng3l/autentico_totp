@@ -7,10 +7,10 @@ def start():
 
         match input("> ").strip():
             case "1":
-                seed=new_signin(cursor) #  no hace commit hasta que se termina el programa
+                seed=signin.new_signin(conn,cursor) #  no hace commit hasta que se termina el programa
                 otp_menu(seed)
             case "2":
-                seed=login(cursor)
+                seed=signin.login(cursor)
                 otp_menu(seed)
             case "3":
                 database.close_db()
@@ -27,38 +27,6 @@ def otp_menu(seed):
                 totp.code_is_valid(seed, input())
             case _:
                 break
-
-def new_signin(cursor):
-    anonimized_username = signin.sign_username(cursor)
-    password = signin.sign_password()
-    name = signin.sign_name()
-    seed = totp.gen_seed(20)
-
-    pswd_hash, random_salt = crypto.pswd_hashing(password)
-    encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
-
-    database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
-    print(f"Usuario registrado\nseed: {seed}")
-    return seed[0]
-
-def login(cursor): #esto debería estar en signin.py
-    username = signin.log_username()
-    password = signin.log_password()
-
-    anonimized_username = crypto.id_hashing(username)
-    if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
-        raise ValueError("Ese usuario no existe.")
-
-    if crypto.passwords_are_equal(password,anonimized_username,cursor):
-        print("Login exitoso.")
-    else:
-        raise ValueError("Contraseña inválida")
-
-    seed = crypto.decrypt_seed(anonimized_username, cursor)
-    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")
-    return seed
-    
-
 
 #conn, cursor = database.connect_db()
 #new_signin(cursor)

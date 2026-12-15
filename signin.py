@@ -1,4 +1,4 @@
-import database, crypto
+import database, crypto, totp, base64
 
 def sign_username(cursor):
     print("Escriba el nombre de usuario:")
@@ -46,13 +46,50 @@ def verify_password(p):
     if any(not c.isalnum() and not c.isspace() for c in p) and any(c.isalpha() and c.isupper() for c in p) and any(c.isalpha() and c.islower() for c in p) and any(c.isdigit() for c in p):
         return True
 
-def log_username():
+def log_username(cursor):
     print("Ingrese su nombre de usuario:")
-    return input()
+    while True:
+        username=input()
+        anonimized_username = crypto.id_hashing(username)
+        try:
+            if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
+                raise ValueError("Ese usuario no existe.")
+            return anonimized_username
+        except ValueError as error:
+            print(f"{error} Intente de nuevo")
 
-def log_password():
+def log_password(anonimized_username, cursor):
     print("Ingrese su contraseña:")
-    return input()
+    while True:
+        password = input()
+        try:
+            if not crypto.passwords_are_equal(password,anonimized_username,cursor):
+                raise ValueError("Contraseña inválida.")
+            print("Login exitoso.")
+            break
+        except ValueError as error:
+            print(f"{error} Intente de nuevo.")
+
+def new_signin(conn, cursor):
+    anonimized_username = sign_username(cursor)
+    password = sign_password()
+    name = sign_name()
+    seed = totp.gen_seed(20)
+
+    pswd_hash, random_salt = crypto.pswd_hashing(password)
+    encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
+
+    database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
+    conn.commit()
+    print(f"Usuario registrado\nseed: {seed}")
+    return seed[0]
+
+def login(cursor): #esto debería estar en signin.py
+    anonimized_username = log_username(cursor)
+    log_password(anonimized_username, cursor)
+    seed = crypto.decrypt_seed(anonimized_username, cursor)
+    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")
+    return seed
 
 if __name__ == "__main__":
     #username=sign_username()
