@@ -25,7 +25,7 @@ def otp_menu(seed):
             case "2":
                 print("Ingrese el código:")
                 totp.code_is_valid(seed, input())
-            case _:
+            case "3":
                 break
 
 #conn, cursor = database.connect_db()
