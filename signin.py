@@ -3,7 +3,7 @@ import database, crypto, totp, base64
 def sign_username(cursor):
     print("Escriba el nombre de usuario:")
     while True:
-        username = input()
+        username = input().lower()
         anonimized_user = crypto.id_hashing(username)
 
         try:
@@ -49,7 +49,7 @@ def verify_password(p):
 def log_username(cursor):
     print("Ingrese su nombre de usuario:")
     while True:
-        username=input()
+        username=input().lower()
         anonimized_username = crypto.id_hashing(username)
         try:
             if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
