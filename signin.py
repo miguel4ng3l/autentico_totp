@@ -11,7 +11,7 @@ def sign_username(cursor):
                 raise ValueError("El nombre de usuario ya existe.")
             if username == "":
                 raise ValueError("El nombre de usuario no puede estar vacío.")
-            return anonimized_user
+            return username, anonimized_user
         except ValueError as error:
             print(f"{error} Por favor escoja otro.")
 
@@ -54,7 +54,7 @@ def log_username(cursor):
         try:
             if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
                 raise ValueError("Ese usuario no existe.")
-            return anonimized_username
+            return username, anonimized_username
         except ValueError as error:
             print(f"{error} Intente de nuevo")
 
@@ -71,7 +71,7 @@ def log_password(anonimized_username, cursor):
             print(f"{error} Intente de nuevo.")
 
 def new_signin(conn, cursor):
-    anonimized_username = sign_username(cursor)
+    username, anonimized_username = sign_username(cursor)
     password = sign_password()
     name = sign_name()
     seed = totp.gen_seed(20)
@@ -82,14 +82,14 @@ def new_signin(conn, cursor):
     database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
     conn.commit()
     print(f"Usuario registrado\nseed: {seed}")
-    return seed[0]
+    return username, seed[0]
 
 def login(cursor): #esto debería estar en signin.py
-    anonimized_username = log_username(cursor)
+    username, anonimized_username = log_username(cursor)
     log_password(anonimized_username, cursor)
     seed = crypto.decrypt_seed(anonimized_username, cursor)
     print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")
-    return seed
+    return username, seed
 
 if __name__ == "__main__":
     #username=sign_username()

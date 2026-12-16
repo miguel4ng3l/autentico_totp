@@ -1,31 +1,38 @@
-import totp, signin, database, crypto, hmac, hashlib, base64, time
+import totp, signin, database, crypto, qr, hmac, hashlib, base64, time
+
+uname = None
+seed  = None
 
 def start():
     conn, cursor = database.connect_db()
+    global uname, seed
     while True:
         print("1. Registrar usuario\n2. Iniciar sesión\n3. Salir")
 
         match input("> ").strip():
             case "1":
-                seed=signin.new_signin(conn,cursor) #  no hace commit hasta que se termina el programa
-                otp_menu(seed)
+                uname, seed = signin.new_signin(conn,cursor) #  no hace commit hasta que se termina el programa
+                otp_menu()
             case "2":
-                seed=signin.login(cursor)
-                otp_menu(seed)
+                uname, seed = signin.login(cursor)
+                otp_menu()
             case "3":
                 database.close_db()
                 break 
 
-def otp_menu(seed):
+def otp_menu():
+    global uname, seed
     while True:
-        print("1. Mostrar códigos\n2. Validar código\n3. Volver al menú principal")
+        print("1. Mostrar códigos\n2. Mostrar QR\n3. Validar código\n4. Volver al menú principal")
         match input("> ").strip():
             case "1":
                 totp.show_otp_codes(seed)
             case "2":
+                qr.show_qr(uname, seed)
+            case "3":
                 print("Ingrese el código:")
                 totp.code_is_valid(seed, input())
-            case "3":
+            case "4":
                 break
 
 #conn, cursor = database.connect_db()
