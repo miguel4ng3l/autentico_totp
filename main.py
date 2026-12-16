@@ -1,4 +1,4 @@
-import totp, signin, database, crypto, qr, hmac, hashlib, base64, time
+import totp, signin, database, qr
 
 uname = None
 seed  = None
@@ -23,7 +23,7 @@ def start():
 def otp_menu():
     global uname, seed
     while True:
-        print("1. Mostrar códigos\n2. Mostrar QR\n3. Validar código\n4. Volver al menú principal")
+        print("1. Mostrar códigos\n2. Mostrar QR\n3. Validar código\n4. Cerrar sesión")
         match input("> ").strip():
             case "1":
                 totp.show_otp_codes(seed)
@@ -33,6 +33,8 @@ def otp_menu():
                 print("Ingrese el código:")
                 totp.code_is_valid(seed, input())
             case "4":
+                uname = None
+                seed = None
                 break
 
 #conn, cursor = database.connect_db()

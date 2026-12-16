@@ -1,4 +1,4 @@
-import hashlib, os, base64, secrets, totp, database, hmac
+import hashlib, os, base64, secrets, database, hmac
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
 from pathlib import Path

@@ -1,4 +1,4 @@
-import base64, secrets, time, hashlib, hmac
+import base64, secrets, time, hmac
 
 def gen_seed(bytes):
     """Generate a random seed of the specified number of bytes."""
