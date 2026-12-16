@@ -1,10 +1,27 @@
 import sqlite3
 
+conn = None
+cursor = None
+
 def connect_db():
-    conn = sqlite3.connect('usuarios.sqlite')
-    cursor = conn.cursor()
-    cursor.execute('CREATE TABLE IF NOT EXISTS Usuarios (uname_hash TEXT, pswd_hash TEXT, random_salt TEXT, name TEXT, encrypted_seed TEXT, nonce TEXT)')
+    global conn, cursor
+    if conn is None:
+        conn = sqlite3.connect('usuarios.sqlite')
+        cursor = conn.cursor()
+        cursor.execute('CREATE TABLE IF NOT EXISTS Usuarios (uname_hash TEXT, pswd_hash TEXT, random_salt TEXT, name TEXT, encrypted_seed TEXT, nonce TEXT)')
     return conn, cursor
+
+def close_db():
+    global conn, cursor
+
+    if conn is not None:
+        conn.commit()
+        cursor.close() # type: ignore
+        conn.close()
+        conn = None
+        cursor = None
+        return conn, cursor
+
 
 def store_data(cursor, uname_hash, pswd_hash, random_salt, name, encrypted_seed, nonce):
     cursor.execute('INSERT INTO Usuarios VALUES (?, ?, ?, ?, ?, ?)', (uname_hash, pswd_hash, random_salt, name, encrypted_seed, nonce))

@@ -1,43 +1,41 @@
-import totp, signin, database, crypto, hmac, hashlib, base64
+import totp, signin, database, crypto, hmac, hashlib, base64, time
 
-def new_signin(cursor):
-    anonimized_username = signin.sign_username(cursor)
-    password = signin.sign_password()
-    name = signin.sign_name()
-    seed = totp.gen_seed(20)
+def start():
+    conn, cursor = database.connect_db()
+    while True:
+        print("1. Registrar usuario\n2. Iniciar sesión\n3. Salir")
 
-    pswd_hash, random_salt = crypto.pswd_hashing(password)
-    encrypted_seed, nonce = crypto.encrypt_seed(seed[0], anonimized_username)
+        match input("> ").strip():
+            case "1":
+                seed=signin.new_signin(conn,cursor) #  no hace commit hasta que se termina el programa
+                otp_menu(seed)
+            case "2":
+                seed=signin.login(cursor)
+                otp_menu(seed)
+            case "3":
+                database.close_db()
+                break 
 
-    database.store_data(cursor, anonimized_username, pswd_hash, random_salt, name, encrypted_seed, nonce)
-    print(f"seed: {seed}")
+def otp_menu(seed):
+    while True:
+        print("1. Mostrar códigos\n2. Validar código\n3. Volver al menú principal")
+        match input("> ").strip():
+            case "1":
+                totp.show_otp_codes(seed)
+            case "2":
+                print("Ingrese el código:")
+                totp.code_is_valid(seed, input())
+            case "3":
+                break
 
-def login(cursor):
-    username = signin.log_username()
-    password = signin.log_password()
-
-    anonimized_username = crypto.id_hashing(username)
-    if not database.search_by_id(cursor, anonimized_username, "uname_hash"):
-        raise ValueError("Ese usuario no existe.")
-
-    if crypto.passwords_are_equal(password,anonimized_username,cursor):
-        print("Login exitoso.")
-    else:
-        raise ValueError("Contraseña inválida")
-
-    seed = crypto.decrypt_seed(anonimized_username, cursor)
-    print(f"La semilla en base32 es: {base64.b32encode(seed).decode('ascii')}")  
-    return seed  
-
-    
-
-
-conn, cursor = database.connect_db()
+#conn, cursor = database.connect_db()
 #new_signin(cursor)
 #conn.commit()
 #database.show_rows(cursor)
-login(cursor)
-conn.close()
+#login(cursor)
+#conn.close()
+
+start()
 
 '''
 #username, password, name, seed = new_signin()
