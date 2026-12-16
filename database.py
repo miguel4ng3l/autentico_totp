@@ -53,7 +53,7 @@ if __name__ == "__main__":
     #search_in_id(cursor, "Ana", "password")
     #print(','.join(("lola",)))
     #store_data(cursor, "Ana", "Anastasia.123", "", "Ana López", "woefiwoeim12323", "")
-    cursor.execute('SELECT * FROM Usuarios')
+    cursor.execute('SELECT * FROM Usuarios') # type: ignore
 
     print(search_by_id(cursor,"Ana","pswd_hash"))
 
